@@ -10,7 +10,10 @@ from dotenv import load_dotenv
 load_dotenv()
 
 TOKEN = os.getenv("DISCORD_TOKEN")
-DATA_FILE = "data.json"
+
+# On Railway, RAILWAY_VOLUME_MOUNT_PATH points at the attached volume so data.json
+# survives redeploys. Locally (no volume), it falls back to the current folder.
+DATA_FILE = os.path.join(os.getenv("RAILWAY_VOLUME_MOUNT_PATH", "."), "data.json")
 FRIDAY = 4  # Monday=0 ... Sunday=6
 
 HOURS_OPTIONS = ["1h", "2h", "3h", "4h", "5h", "6h", "7h", "8h", "9h", "10h", "11h", "12h+"]
