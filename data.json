@@ -1,0 +1,29 @@
+{
+  "forum_channel_id": 1553357204013457481,
+  "post_time": "23:30",
+  "week_number": 2,
+  "current_thread_id": 1553369552631636070,
+  "last_posted_date": "2026-09-26",
+  "travail_channel_id": 1553385474180128840,
+  "travail_announce_channel_id": 1552721196196429834,
+  "travail_leaderboard_channel_id": null,
+  "travail_post_time": "00:00",
+  "travail_today_date": "2026-09-27",
+  "travail_today_message_id": 1553526695204753490,
+  "travail_today_leaderboard_message_id": null,
+  "hours": {
+    "2026-09-26": {
+      "437741707258363904": "3h",
+      "1553090340544712835": "8h+"
+    },
+    "2026-09-27": {
+      "437741707258363904": "7h",
+      "1553090340544712835": "6h"
+    },
+    "2026-09-28": {
+      "437741707258363904": "7h",
+      "1553090340544712835": "2h"
+    }
+  },
+  "travail_today_stats_message_id": 1553526700233597060
+}
