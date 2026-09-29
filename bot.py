@@ -179,6 +179,7 @@ class HoursButton(discord.ui.Button):
 
         data["hours"].setdefault(day, {})[user_id] = self.option
         save_data(data)
+        await refresh_hours_leaderboard_message(client, data)
 
         text = HOURS_ANNOUNCE_TEXT.format(user_id=user_id, option=self.option)
 
@@ -226,6 +227,27 @@ async def post_hours_leaderboard_message(channel: discord.abc.Messageable, data:
     data["travail_today_leaderboard_message_id"] = message.id
     save_data(data)
     return message
+
+
+async def refresh_hours_leaderboard_message(bot_client: discord.Client, data: dict):
+    channel_id = data.get("travail_leaderboard_channel_id")
+    message_id = data.get("travail_today_leaderboard_message_id")
+    if not channel_id or not message_id:
+        return
+
+    embed = build_hours_leaderboard_embed(data)
+    if embed is None:
+        return
+
+    channel = bot_client.get_channel(channel_id)
+    if channel is None:
+        return
+
+    try:
+        message = await channel.fetch_message(message_id)
+        await message.edit(embed=embed)
+    except (discord.Forbidden, discord.NotFound, discord.HTTPException):
+        pass
 
 
 class HoursStatsView(discord.ui.View):
@@ -307,6 +329,7 @@ class DebriefBot(discord.Client):
         self.add_view(HoursStatsView())
         self.weekly_post_loop.start()
         self.travail_post_loop.start()
+        self.travail_leaderboard_refresh_loop.start()
 
     async def on_ready(self):
         for guild in self.guilds:
@@ -369,6 +392,15 @@ class DebriefBot(discord.Client):
 
     @travail_post_loop.before_loop
     async def before_travail_post_loop(self):
+        await self.wait_until_ready()
+
+    @tasks.loop(minutes=20)
+    async def travail_leaderboard_refresh_loop(self):
+        data = load_data()
+        await refresh_hours_leaderboard_message(self, data)
+
+    @travail_leaderboard_refresh_loop.before_loop
+    async def before_travail_leaderboard_refresh_loop(self):
         await self.wait_until_ready()
 
 
