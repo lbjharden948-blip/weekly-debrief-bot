@@ -375,6 +375,18 @@ def is_admin(interaction: discord.Interaction) -> bool:
     return isinstance(interaction.user, discord.Member) and interaction.user.guild_permissions.manage_guild
 
 
+@client.tree.command(name="reset_travail_data", description="Efface toutes les heures travaillées de tout le monde (garde la config)")
+async def reset_travail_data(interaction: discord.Interaction):
+    if not is_admin(interaction):
+        await interaction.response.send_message("Tu dois avoir la permission 'Gérer le serveur' pour faire ça.", ephemeral=True)
+        return
+
+    data = load_data()
+    data["hours"] = {}
+    save_data(data)
+    await interaction.response.send_message("✅ Toutes les heures travaillées ont été effacées.", ephemeral=True)
+
+
 @client.tree.command(name="setup_forum", description="Définit le salon Forum où seront postés les débriefs hebdomadaires")
 @app_commands.describe(channel="Le salon Forum à utiliser")
 async def setup_forum(interaction: discord.Interaction, channel: discord.ForumChannel):

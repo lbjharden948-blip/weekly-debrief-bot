@@ -37,6 +37,7 @@ un bouton "🕒 Mes heures" donne tes stats en privé sans taper de commande. Un
 - `/post_travail_now` (admin) — poste immédiatement le check-in du jour (pratique pour tester)
 - `/mes_heures` — tes heures travaillées cette semaine, ce mois et all time
 - `/leaderboard_travail` — classement des heures (semaine / mois / all time), à la demande
+- `/reset_travail_data` (admin) — efface toutes les heures travaillées de tout le monde (garde la config)
 
 ## 1. Créer le salon Forum sur Discord
 
