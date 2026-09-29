@@ -229,8 +229,11 @@ async def post_hours_leaderboard_message(channel: discord.abc.Messageable, data:
 
 
 class HoursStatsView(discord.ui.View):
-    def __init__(self):
+    def __init__(self, guild_id: int | None = None, leaderboard_channel_id: int | None = None):
         super().__init__(timeout=None)
+        if guild_id and leaderboard_channel_id:
+            url = f"https://discord.com/channels/{guild_id}/{leaderboard_channel_id}"
+            self.add_item(discord.ui.Button(label="Classement", emoji="🏆", style=discord.ButtonStyle.link, url=url))
 
     @discord.ui.button(label="Mes heures", emoji="🕒", style=discord.ButtonStyle.secondary, custom_id="travail_stats_heures")
     async def heures_button(self, interaction: discord.Interaction, button: discord.ui.Button):
@@ -254,7 +257,8 @@ async def post_hours_stats_message(channel: discord.abc.Messageable, data: dict)
         color=discord.Color.purple(),
     )
 
-    message = await channel.send(embed=embed, view=HoursStatsView())
+    view = HoursStatsView(guild_id=channel.guild.id, leaderboard_channel_id=data.get("travail_leaderboard_channel_id"))
+    message = await channel.send(embed=embed, view=view)
 
     data["travail_today_stats_message_id"] = message.id
     save_data(data)
