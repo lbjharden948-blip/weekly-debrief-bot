@@ -1,6 +1,7 @@
 import json
 import os
 from datetime import datetime, timedelta
+from zoneinfo import ZoneInfo
 
 import discord
 from discord import app_commands
@@ -8,6 +9,13 @@ from discord.ext import tasks
 from dotenv import load_dotenv
 
 load_dotenv()
+
+PARIS_TZ = ZoneInfo("Europe/Paris")
+
+
+def now_paris() -> datetime:
+    return datetime.now(PARIS_TZ)
+
 
 TOKEN = os.getenv("DISCORD_TOKEN")
 
@@ -57,7 +65,7 @@ def save_data(data):
 
 
 def today_str():
-    return datetime.now().strftime("%Y-%m-%d")
+    return now_paris().strftime("%Y-%m-%d")
 
 
 def build_post_content(week_number: int) -> str:
@@ -69,11 +77,11 @@ def build_post_content(week_number: int) -> str:
 
 
 def week_start_str() -> str:
-    return (datetime.now() - timedelta(days=6)).strftime("%Y-%m-%d")
+    return (now_paris() - timedelta(days=6)).strftime("%Y-%m-%d")
 
 
 def month_start_str() -> str:
-    return datetime.now().replace(day=1).strftime("%Y-%m-%d")
+    return now_paris().replace(day=1).strftime("%Y-%m-%d")
 
 
 def compute_hours(data, user_id: str, since: str | None = None) -> int:
@@ -123,7 +131,7 @@ def build_hours_leaderboard_embed(data) -> discord.Embed | None:
         lines = [f"{i+1}. <@{uid}> — **{h}h**" for i, (uid, _, _, h) in enumerate(alltime_top)]
         embed.add_field(name="👑 All time — Top 20", value="\n".join(lines), inline=False)
 
-    embed.set_footer(text=f"Mis à jour {datetime.now().strftime('%d/%m %H:%M')}")
+    embed.set_footer(text=f"Mis à jour {now_paris().strftime('%d/%m %H:%M')}")
     return embed
 
 
@@ -168,7 +176,7 @@ class HoursButton(discord.ui.Button):
             return
 
         user_id = str(interaction.user.id)
-        day = datetime.now().strftime("%Y-%m-%d")
+        day = now_paris().strftime("%Y-%m-%d")
         existing = data["hours"].get(day, {}).get(user_id)
         if existing is not None:
             await interaction.response.send_message(
@@ -205,7 +213,7 @@ async def post_hours_message(channel: discord.abc.Messageable, data: dict):
         description="Clique sur le nombre d'heures travaillées aujourd'hui sur ton projet.",
         color=discord.Color.blue(),
     )
-    embed.set_footer(text=datetime.now().strftime("%A %d %B %Y"))
+    embed.set_footer(text=now_paris().strftime("%A %d %B %Y"))
 
     message = await channel.send(embed=embed, view=HoursView())
 
@@ -346,7 +354,7 @@ class DebriefBot(discord.Client):
         if not forum_channel_id:
             return
 
-        now = datetime.now()
+        now = now_paris()
         if now.weekday() != FRIDAY:
             return
         if now.strftime("%H:%M") != data.get("post_time", "20:00"):
@@ -371,7 +379,7 @@ class DebriefBot(discord.Client):
         if not channel_id:
             return
 
-        now_hm = datetime.now().strftime("%H:%M")
+        now_hm = now_paris().strftime("%H:%M")
         if now_hm != data.get("travail_post_time", "00:00"):
             return
         if data.get("travail_today_date") == today_str():
@@ -383,12 +391,6 @@ class DebriefBot(discord.Client):
 
         await post_hours_message(channel, data)
         await post_hours_stats_message(channel, data)
-
-        leaderboard_channel_id = data.get("travail_leaderboard_channel_id")
-        if leaderboard_channel_id:
-            leaderboard_channel = self.get_channel(leaderboard_channel_id)
-            if leaderboard_channel:
-                await post_hours_leaderboard_message(leaderboard_channel, data)
 
     @travail_post_loop.before_loop
     async def before_travail_post_loop(self):
@@ -550,12 +552,6 @@ async def post_travail_now(interaction: discord.Interaction):
 
     await post_hours_message(channel, data)
     await post_hours_stats_message(channel, data)
-
-    leaderboard_channel_id = data.get("travail_leaderboard_channel_id")
-    if leaderboard_channel_id:
-        leaderboard_channel = client.get_channel(leaderboard_channel_id)
-        if leaderboard_channel:
-            await post_hours_leaderboard_message(leaderboard_channel, data)
 
     await interaction.response.send_message("✅ Check-in boulot posté !", ephemeral=True)
 
